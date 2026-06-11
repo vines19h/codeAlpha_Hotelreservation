@@ -1,0 +1,10 @@
+out/
+*.class
+hotel-server.jar
+manifest.txt
+sources.txt
+data/*.dat
+.DS_Store
+*.iml
+.idea/
+*.log

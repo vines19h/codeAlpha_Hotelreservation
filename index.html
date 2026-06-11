@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Vista Hotel — Reserve Your Stay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ── Design Tokens ── */
+  :root {
+    --ink:       #1a1714;
+    --warm-bg:   #faf8f5;
+    --parchment: #f2ede6;
+    --gold:      #b8924a;
+    --gold-lt:   #d4ad72;
+    --gold-pale: #f5ecd8;
+    --muted:     #8c8279;
+    --border:    #e2d9ce;
+    --white:     #ffffff;
+    --success:   #3d7a5f;
+    --danger:    #9b3a3a;
+    --radius:    6px;
+    --shadow:    0 2px 20px rgba(26,23,20,.08);
+    --shadow-lg: 0 8px 40px rgba(26,23,20,.14);
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-sans:  'Inter', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--warm-bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Nav ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(250,248,245,.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 64px;
+  }
+  .nav-brand {
+    font-family: var(--font-serif);
+    font-size: 22px; font-weight: 600; letter-spacing: 0.03em;
+    color: var(--ink); text-decoration: none;
+  }
+  .nav-brand span { color: var(--gold); }
+  .nav-links { display: flex; gap: 8px; align-items: center; }
+  .nav-links button {
+    background: none; border: none; cursor: pointer;
+    font-family: var(--font-sans); font-size: 14px; font-weight: 500;
+    color: var(--muted); padding: 8px 16px; border-radius: var(--radius);
+    transition: all .2s;
+  }
+  .nav-links button:hover { color: var(--ink); background: var(--parchment); }
+  .nav-links button.active { color: var(--gold); }
+  .btn-nav-primary {
+    background: var(--gold) !important; color: var(--white) !important;
+    padding: 8px 20px !important; border-radius: var(--radius) !important;
+  }
+  .btn-nav-primary:hover { background: var(--gold-lt) !important; }
+
+  /* ── Pages ── */
+  .page { display: none; min-height: calc(100vh - 64px); }
+  .page.active { display: block; }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(160deg, var(--ink) 0%, #2c2520 60%, #3d3029 100%);
+    padding: 100px 40px 80px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23b8924a' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-eyebrow {
+    font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: var(--font-serif); font-size: clamp(42px, 6vw, 72px);
+    font-weight: 300; color: var(--white); line-height: 1.15;
+    margin-bottom: 20px;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold-lt); }
+  .hero-sub {
+    font-size: 16px; color: rgba(255,255,255,.6);
+    max-width: 480px; margin: 0 auto 48px; font-weight: 300;
+  }
+
+  /* ── Search Card ── */
+  .search-card {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    padding: 32px;
+    max-width: 840px; margin: 0 auto;
+    position: relative; z-index: 1;
+  }
+  .search-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr auto;
+    gap: 16px; align-items: end;
+  }
+  .field label {
+    display: block; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .field input, .field select {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid var(--border); border-radius: var(--radius);
+    font-family: var(--font-sans); font-size: 14px; color: var(--ink);
+    background: var(--warm-bg); transition: border-color .2s;
+    appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    outline: none; border-color: var(--gold);
+    background: var(--white);
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: var(--radius); border: none;
+    font-family: var(--font-sans); font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all .2s; text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--gold); color: var(--white); }
+  .btn-primary:hover { background: var(--gold-lt); transform: translateY(-1px); }
+  .btn-outline { background: none; border: 1.5px solid var(--border); color: var(--ink); }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-danger { background: var(--danger); color: var(--white); }
+  .btn-danger:hover { opacity: .9; }
+  .btn-sm { padding: 8px 16px; font-size: 13px; }
+  .btn-block { width: 100%; justify-content: center; }
+  .btn-icon { width: 44px; height: 44px; padding: 0; justify-content: center; }
+
+  /* ── Section ── */
+  .section { padding: 64px 40px; max-width: 1200px; margin: 0 auto; }
+  .section-header { margin-bottom: 40px; }
+  .section-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+  }
+  .section-title {
+    font-family: var(--font-serif); font-size: 36px; font-weight: 300;
+    line-height: 1.2;
+  }
+
+  /* ── Room Cards ── */
+  .rooms-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+  }
+  .room-card {
+    background: var(--white); border-radius: 12px; overflow: hidden;
+    box-shadow: var(--shadow); transition: all .3s; cursor: pointer;
+    border: 1.5px solid transparent;
+  }
+  .room-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--gold-pale); }
+  .room-thumb {
+    height: 200px; background: linear-gradient(135deg, var(--parchment), var(--border));
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .room-thumb-icon { font-size: 64px; opacity: .4; }
+  .room-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--ink); color: var(--white);
+    font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 20px;
+  }
+  .room-badge.standard { background: #4a6741; }
+  .room-badge.deluxe { background: #4a5b7a; }
+  .room-badge.suite { background: var(--gold); }
+  .room-body { padding: 20px; }
+  .room-number { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .room-name { font-family: var(--font-serif); font-size: 22px; font-weight: 400; margin-bottom: 8px; }
+  .room-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+  .room-amenities { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .amenity-tag {
+    font-size: 11px; background: var(--parchment); color: var(--muted);
+    padding: 3px 10px; border-radius: 20px;
+  }
+  .room-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--border); padding-top: 16px; margin-top: 4px;
+  }
+  .room-price { font-family: var(--font-serif); font-size: 26px; font-weight: 600; color: var(--gold); }
+  .room-price span { font-size: 13px; font-weight: 400; color: var(--muted); font-family: var(--font-sans); }
+  .room-capacity { font-size: 12px; color: var(--muted); }
+
+  /* ── Status Pills ── */
+  .status-pill {
+    display: inline-block; padding: 3px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .pill-confirmed { background: #dff0e8; color: #2d6a4f; }
+  .pill-cancelled { background: #fde8e8; color: #9b2c2c; }
+  .pill-pending   { background: #fef3cd; color: #856404; }
+  .pill-paid      { background: #dff0e8; color: #2d6a4f; }
+  .pill-refunded  { background: #e8f4fd; color: #1a5276; }
+  .pill-available { background: #dff0e8; color: #2d6a4f; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 500;
+    background: rgba(26,23,20,.6); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white); border-radius: 16px;
+    width: 100%; max-width: 560px; max-height: 90vh;
+    overflow-y: auto; box-shadow: var(--shadow-lg);
+    animation: slideUp .3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } }
+  .modal-header {
+    padding: 28px 32px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-family: var(--font-serif); font-size: 26px; }
+  .modal-close {
+    background: none; border: none; cursor: pointer; font-size: 20px;
+    color: var(--muted); width: 32px; height: 32px; display: flex;
+    align-items: center; justify-content: center; border-radius: 50%;
+  }
+  .modal-close:hover { background: var(--parchment); }
+  .modal-body { padding: 24px 32px; }
+  .modal-footer { padding: 20px 32px; border-top: 1px solid var(--border); display: flex; gap: 12px; justify-content: flex-end; }
+
+  /* ── Form ── */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid var(--border); border-radius: var(--radius);
+    font-family: var(--font-sans); font-size: 14px; color: var(--ink);
+    background: var(--warm-bg); transition: border-color .2s; resize: vertical;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--gold); background: var(--white);
+  }
+
+  /* ── Booking Summary ── */
+  .summary-box {
+    background: var(--parchment); border-radius: 10px;
+    padding: 20px; margin-bottom: 20px;
+  }
+  .summary-row {
+    display: flex; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .summary-row:last-child { border: none; }
+  .summary-row.total { font-weight: 700; font-size: 16px; padding-top: 12px; }
+  .summary-row.total .amount { color: var(--gold); font-family: var(--font-serif); font-size: 22px; }
+
+  /* ── Payment Form ── */
+  .payment-methods { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .pay-method {
+    border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 12px; text-align: center; cursor: pointer;
+    transition: all .2s; font-size: 13px; font-weight: 500;
+  }
+  .pay-method:hover { border-color: var(--gold-lt); }
+  .pay-method.selected { border-color: var(--gold); background: var(--gold-pale); color: var(--gold); }
+  .pay-method .pay-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; border-radius: 10px; box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; background: var(--white); }
+  thead th {
+    padding: 14px 16px; text-align: left;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    background: var(--parchment); border-bottom: 1px solid var(--border);
+  }
+  tbody td { padding: 14px 16px; font-size: 14px; border-bottom: 1px solid var(--border); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--warm-bg); }
+
+  /* ── Stats Cards ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 40px; }
+  .stat-card {
+    background: var(--white); border-radius: 12px; padding: 24px;
+    box-shadow: var(--shadow); border-top: 3px solid var(--gold);
+  }
+  .stat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: var(--font-serif); font-size: 36px; font-weight: 600; color: var(--ink); }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ── Alerts ── */
+  .alert {
+    padding: 14px 18px; border-radius: var(--radius); margin-bottom: 16px;
+    font-size: 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .alert-success { background: #dff0e8; color: #2d6a4f; border: 1px solid #a7d7bc; }
+  .alert-error { background: #fde8e8; color: #9b2c2c; border: 1px solid #f5c6c6; }
+  .alert-info { background: var(--gold-pale); color: #856404; border: 1px solid #e8d08a; }
+
+  /* ── Loading ── */
+  .spinner {
+    width: 24px; height: 24px; border: 2.5px solid var(--border);
+    border-top-color: var(--gold); border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-state { text-align: center; padding: 60px; color: var(--muted); }
+
+  /* ── Empty State ── */
+  .empty-state { text-align: center; padding: 80px 40px; }
+  .empty-icon { font-size: 56px; margin-bottom: 20px; opacity: .4; }
+  .empty-title { font-family: var(--font-serif); font-size: 26px; margin-bottom: 10px; }
+  .empty-sub { color: var(--muted); font-size: 14px; max-width: 360px; margin: 0 auto; }
+
+  /* ── Success State ── */
+  .success-state { text-align: center; padding: 40px; }
+  .success-icon { font-size: 56px; margin-bottom: 20px; animation: pop .4s ease; }
+  @keyframes pop { 0% { transform: scale(0); } 80% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  .success-id { font-family: var(--font-serif); font-size: 28px; color: var(--gold); }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 32px; }
+  .tab {
+    padding: 10px 20px; border: none; background: none; cursor: pointer;
+    font-family: var(--font-sans); font-size: 14px; font-weight: 500;
+    color: var(--muted); position: relative; transition: color .2s;
+  }
+  .tab.active { color: var(--gold); }
+  .tab.active::after {
+    content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+    height: 2px; background: var(--gold);
+  }
+
+  /* ── Booking Detail ── */
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .detail-section { background: var(--parchment); border-radius: 10px; padding: 20px; }
+  .detail-section h4 { font-family: var(--font-serif); font-size: 18px; margin-bottom: 14px; }
+  .detail-item { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .detail-item:last-child { border: none; }
+  .detail-item .label { color: var(--muted); }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .hero { padding: 60px 20px 40px; }
+    .search-grid { grid-template-columns: 1fr 1fr; }
+    .search-grid .search-btn { grid-column: 1/-1; }
+    .section { padding: 40px 20px; }
+    .rooms-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .payment-methods { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <a class="nav-brand" href="#" onclick="showPage('home')">Grand <span>Vista</span></a>
+  <div class="nav-links">
+    <button onclick="showPage('home')" id="nav-home" class="active">Home</button>
+    <button onclick="showPage('rooms')" id="nav-rooms">Rooms</button>
+    <button onclick="showPage('my-bookings')" id="nav-my-bookings">My Bookings</button>
+    <button onclick="showPage('admin')" id="nav-admin">Admin</button>
+    <button class="btn-nav-primary" onclick="openBookingFlow()">Book Now</button>
+  </div>
+</nav>
+
+<!-- ════════════════ HOME PAGE ════════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <p class="hero-eyebrow">✦ Luxury Stays, Lasting Memories</p>
+    <h1>Where Every Stay<br>Becomes a <em>Story</em></h1>
+    <p class="hero-sub">Discover handpicked rooms from cosy Standard retreats to grand Presidential Suites.</p>
+
+    <!-- Search Card -->
+    <div class="search-card">
+      <div class="search-grid">
+        <div class="field">
+          <label>Room Type</label>
+          <select id="s-type">
+            <option value="">All Types</option>
+            <option value="STANDARD">Standard</option>
+            <option value="DELUXE">Deluxe</option>
+            <option value="SUITE">Suite</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Check-In</label>
+          <input type="date" id="s-checkin">
+        </div>
+        <div class="field">
+          <label>Check-Out</label>
+          <input type="date" id="s-checkout">
+        </div>
+        <div class="field">
+          <label>Guests</label>
+          <select id="s-guests">
+            <option value="1">1 Guest</option>
+            <option value="2" selected>2 Guests</option>
+            <option value="3">3 Guests</option>
+            <option value="4">4 Guests</option>
+          </select>
+        </div>
+        <div class="field search-btn">
+          <label style="visibility:hidden">Search</label>
+          <button class="btn btn-primary" style="width:100%;height:44px" onclick="searchRooms()">
+            🔍 Search
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rooms Section -->
+  <div class="section">
+    <div class="section-header">
+      <p class="section-eyebrow">Our Collection</p>
+      <h2 class="section-title">Choose Your Perfect Room</h2>
+    </div>
+    <div id="home-rooms-grid" class="rooms-grid">
+      <div class="loading-state"><div class="spinner" style="margin:0 auto"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ ROOMS PAGE ════════════════ -->
+<div id="page-rooms" class="page">
+  <div class="section">
+    <div class="section-header" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px">
+      <div>
+        <p class="section-eyebrow">Availability</p>
+        <h2 class="section-title">All Rooms</h2>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="filterRooms('')">All</button>
+        <button class="btn btn-outline btn-sm" onclick="filterRooms('STANDARD')">Standard</button>
+        <button class="btn btn-outline btn-sm" onclick="filterRooms('DELUXE')">Deluxe</button>
+        <button class="btn btn-outline btn-sm" onclick="filterRooms('SUITE')">Suite</button>
+      </div>
+    </div>
+    <div id="rooms-page-grid" class="rooms-grid">
+      <div class="loading-state"><div class="spinner" style="margin:0 auto"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ MY BOOKINGS ════════════════ -->
+<div id="page-my-bookings" class="page">
+  <div class="section">
+    <div class="section-header">
+      <p class="section-eyebrow">Reservations</p>
+      <h2 class="section-title">My Bookings</h2>
+    </div>
+    <div style="max-width:480px;display:flex;gap:12px;margin-bottom:32px">
+      <input type="email" id="lookup-email" placeholder="Enter your email address"
+             style="flex:1;padding:12px 16px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;background:var(--warm-bg)">
+      <button class="btn btn-primary" onclick="lookupBookings()">Look Up</button>
+    </div>
+    <div id="my-bookings-list">
+      <div class="empty-state">
+        <div class="empty-icon">📧</div>
+        <div class="empty-title">Enter your email</div>
+        <p class="empty-sub">Type your email address above to find all bookings associated with your account.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ ADMIN ════════════════ -->
+<div id="page-admin" class="page">
+  <div class="section">
+    <div class="section-header">
+      <p class="section-eyebrow">Dashboard</p>
+      <h2 class="section-title">Admin Panel</h2>
+    </div>
+    <div class="stats-grid" id="admin-stats">
+      <div class="stat-card"><div class="stat-label">Total Bookings</div><div class="stat-value" id="stat-total">—</div></div>
+      <div class="stat-card"><div class="stat-label">Confirmed</div><div class="stat-value" id="stat-confirmed">—</div></div>
+      <div class="stat-card"><div class="stat-label">Cancelled</div><div class="stat-value" id="stat-cancelled">—</div></div>
+      <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value" id="stat-revenue">—</div><div class="stat-sub">Total paid</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="adminTab('all-bookings', this)">All Bookings</button>
+      <button class="tab" onclick="adminTab('all-rooms', this)">All Rooms</button>
+    </div>
+    <div id="admin-all-bookings">
+      <div class="table-wrap">
+        <table id="admin-bookings-table">
+          <thead><tr>
+            <th>Booking ID</th><th>Guest</th><th>Room</th>
+            <th>Check-In</th><th>Check-Out</th><th>Total</th>
+            <th>Status</th><th>Payment</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="admin-bookings-body"><tr><td colspan="9" style="text-align:center;padding:40px;color:var(--muted)">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="admin-all-rooms" style="display:none">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Room</th><th>Type</th><th>Price/Night</th><th>Capacity</th><th>Status</th></tr></thead>
+          <tbody id="admin-rooms-body"><tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted)">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ MODALS ════════════════ -->
+
+<!-- Booking Modal -->
+<div id="modal-booking" class="modal-overlay">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header">
+      <div class="modal-title" id="booking-modal-title">Reserve Your Room</div>
+      <button class="modal-close" onclick="closeModal('modal-booking')">✕</button>
+    </div>
+    <div class="modal-body" id="booking-modal-body">
+      <!-- Step 1: Guest Details -->
+      <div id="step-details">
+        <div class="summary-box" id="selected-room-summary"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="f-name" placeholder="John Smith">
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="f-email" placeholder="john@example.com">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="f-phone" placeholder="+91 98765 43210">
+          </div>
+          <div class="form-group">
+            <label>Number of Guests</label>
+            <select id="f-guests">
+              <option value="1">1 Guest</option>
+              <option value="2" selected>2 Guests</option>
+              <option value="3">3 Guests</option>
+              <option value="4">4 Guests</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Check-In Date *</label>
+            <input type="date" id="f-checkin">
+          </div>
+          <div class="form-group">
+            <label>Check-Out Date *</label>
+            <input type="date" id="f-checkout">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Special Requests</label>
+          <textarea id="f-special" rows="2" placeholder="Early check-in, dietary preferences, etc."></textarea>
+        </div>
+        <div id="booking-error"></div>
+      </div>
+
+      <!-- Step 2: Payment -->
+      <div id="step-payment" style="display:none">
+        <div class="summary-box" id="payment-summary"></div>
+        <h4 style="font-family:var(--font-serif);font-size:18px;margin-bottom:16px">Select Payment Method</h4>
+        <div class="payment-methods">
+          <div class="pay-method selected" onclick="selectPayMethod(this,'CREDIT_CARD')"><span class="pay-icon">💳</span>Credit Card</div>
+          <div class="pay-method" onclick="selectPayMethod(this,'DEBIT_CARD')"><span class="pay-icon">🏦</span>Debit Card</div>
+          <div class="pay-method" onclick="selectPayMethod(this,'UPI')"><span class="pay-icon">📱</span>UPI</div>
+          <div class="pay-method" onclick="selectPayMethod(this,'NET_BANKING')"><span class="pay-icon">🌐</span>Net Banking</div>
+          <div class="pay-method" onclick="selectPayMethod(this,'CASH')"><span class="pay-icon">💵</span>Cash</div>
+        </div>
+        <div id="card-fields">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Card Number</label>
+              <input type="text" id="f-card" placeholder="•••• •••• •••• 1234" maxlength="19">
+            </div>
+            <div class="form-group">
+              <label>Card Holder</label>
+              <input type="text" id="f-cardholder" placeholder="John Smith">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Expiry</label>
+              <input type="text" id="f-expiry" placeholder="MM/YY" maxlength="5">
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="text" id="f-cvv" placeholder="•••" maxlength="3">
+            </div>
+          </div>
+        </div>
+        <div class="alert alert-info">🔒 This is a payment simulation — no real charges will be made.</div>
+        <div id="payment-error"></div>
+      </div>
+
+      <!-- Step 3: Success -->
+      <div id="step-success" style="display:none">
+        <div class="success-state">
+          <div class="success-icon">🎉</div>
+          <h3 style="font-family:var(--font-serif);font-size:24px;margin-bottom:8px">Booking Confirmed!</h3>
+          <p style="color:var(--muted);margin-bottom:20px">Your reservation has been successfully created.</p>
+          <div class="success-id" id="success-booking-id"></div>
+          <p style="font-size:13px;color:var(--muted);margin-top:8px">Save this ID for reference</p>
+          <div class="summary-box" style="margin-top:24px;text-align:left" id="success-details"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" id="booking-modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-booking')">Cancel</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextStep()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Booking Detail Modal -->
+<div id="modal-detail" class="modal-overlay">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header">
+      <div class="modal-title">Booking Details</div>
+      <button class="modal-close" onclick="closeModal('modal-detail')">✕</button>
+    </div>
+    <div class="modal-body" id="detail-body"></div>
+    <div class="modal-footer" id="detail-footer"></div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
